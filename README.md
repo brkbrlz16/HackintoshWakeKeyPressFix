@@ -5,12 +5,12 @@ The script is provided as is and has only been tested on my own laptop. Tested u
 
 ## **The Issue**
 Normally, macOS can transition from DarkWake to Full Wake (display on) on its own if it detects a wake-capable event, such as an HID event. On Hackintoshes, however, this may not always happen. In such cases, the system gets stuck in DarkWake until a wake-capable event is triggered manually (e.g., by pressing a key or clicking a mouse or touchpad input). If no input is detected, the system goes back to sleep.
-Pressing power button on your laptop will probably not turn on your display and system will get stuck in DarkWake because PWRB is not defined as wake-capable in ACPI. In such case, system will probably need a key press or a touchpad click for the display to turn on and then system transitions from DarkWake to Full Wake. 
+Pressing power button on your laptop will wake it up but probably won't turn on your display and system will get stuck in DarkWake until you press a key on your keyboard. Even though PWRB (or another button) is defined as wake-capable in ioreg, macOS ignores it for some reason. In such cases, system will wake up from sleep but need a key press or a touchpad click for the display to turn on and then system transitions from DarkWake to Full Wake. 
 
 On laptops, opening the lid always triggers a wake-capable HID event. Therefore, when the lid is opened, the system can transition from DarkWake to Full Wake without any additional user input, and the display should turn on automatically.
 If your keyboard is connected over an internal USB port, you might be able to solve the issue once and for all using [USBWakeFixup](https://github.com/osy/USBWakeFixup).
 
-This script watches for sleep/wake events. It doesn't trigger if Power Nap wakes the system up for routine tasks where system goes from Sleep to DarkWake. But, if the script detects a real wake event initiated by the user it runs "caffeinate -u" to declare a user input and wakes the display up.
+This script watches for sleep/wake events. It doesn't trigger if Power Nap wakes the system up for routine tasks where system goes from Sleep to DarkWake. But, if the script detects a real wake event initiated by the user it runs "caffeinate -u" to declare a user input and wakes the display up. Power Nap or other wake sources (RTC, Alarm, Maintenance, proximitywake etc.) should not turn the display on.
 
 ## **Installing**
 1- Unzip, then run "xattr -cr WakeUpScr.app" to clear the download quarantine. The app is unsigned.
@@ -30,13 +30,15 @@ If the display gets stuck at dark screen (or if the system hangs/crashes) after 
 
 4- Paste one of these commands below into terminal, wait for ~30 seconds and then try sleep-wake cycle again to see if display wakes up.
 
-echo "fix 1" > ~/Library/Application\ Support/WakeUpScr/mode
+echo "fix 0 skip"   > ~/Library/Application\ Support/WakeUpScr/mode   # default, fastest display wake with Power Nap detection
 
-echo "fix 2" > ~/Library/Application\ Support/WakeUpScr/mode
+echo "fix 1 skip"   > ~/Library/Application\ Support/WakeUpScr/mode
 
-echo "fix 3" > ~/Library/Application\ Support/WakeUpScr/mode
+echo "fix 2 skip"   > ~/Library/Application\ Support/WakeUpScr/mode
 
-echo "fix 4" > ~/Library/Application\ Support/WakeUpScr/mode
+echo "fix 4 skip"   > ~/Library/Application\ Support/WakeUpScr/mode
 
-Fix 3 means the script will wait for 3 seconds before sending the wake event for the display. 
+echo "fix 0 noskip" > ~/Library/Application\ Support/WakeUpScr/mode   # poke on every wake, including Power Nap and RTC wakes
+
+"fix N" means the script will wait for N seconds before sending the wake event for the display. "skip" property detects Power Nap wakes and doesn't let the script wake the display up. "noskip" overrides this and wakes the display up at all wakes.
 Don’t delete the “WakeUpScr.app”. You’re going to need it if you ever want to/need to stop the script. Stopping the script will automatically delete everything related to it.
