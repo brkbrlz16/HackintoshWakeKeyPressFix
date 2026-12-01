@@ -30,7 +30,7 @@ If the display gets stuck at dark screen (or if the system hangs/crashes) after 
 
 4- Paste one of these commands below into terminal, wait for ~30 seconds and then try sleep-wake cycle again to see if display wakes up.
 
-echo "fix 0 skip"   > ~/Library/Application\ Support/WakeUpScr/mode   # default, fastest display wake with Power Nap detection
+echo "fix 0 skip"   > ~/Library/Application\ Support/WakeUpScr/mode   **#default, fastest display wake with Power Nap detection**
 
 echo "fix 1 skip"   > ~/Library/Application\ Support/WakeUpScr/mode
 
@@ -38,7 +38,7 @@ echo "fix 2 skip"   > ~/Library/Application\ Support/WakeUpScr/mode
 
 echo "fix 4 skip"   > ~/Library/Application\ Support/WakeUpScr/mode
 
-echo "fix 0 noskip" > ~/Library/Application\ Support/WakeUpScr/mode   # poke on every wake, including Power Nap and RTC wakes
+echo "fix 0 noskip" > ~/Library/Application\ Support/WakeUpScr/mode   **#poke on every wake, including Power Nap and RTC wakes**
 
 "fix N" means the script will wait for N seconds before sending the wake event for the display. "skip" property detects Power Nap wakes and doesn't let the script wake the display up. "noskip" overrides this and wakes the display up at all wakes.
 Don’t delete the “WakeUpScr.app”. You’re going to need it if you ever want to/need to stop the script. Stopping the script will automatically delete everything related to it.
